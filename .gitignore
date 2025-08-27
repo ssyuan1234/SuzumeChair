@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.pkl
+
+# Build / cache
+build/
+dist/
+*.egg-info/
+
+# Logs / checkpoints
+logs/
+outputs/
+checkpoints/
+
+# Virtual env
+.env/
+.venv/
+venv/
+ENV/
+env/
+*.conda
+
+# Isaac Sim large caches
+_isaac_sim/
+kit/
+
