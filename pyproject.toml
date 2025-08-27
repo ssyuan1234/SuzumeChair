@@ -1,0 +1,4 @@
+[project]
+name = "SuzumeChair"
+version = "0.1.0"
+dependencies = ["rsl-rl", "isaaclab"]
