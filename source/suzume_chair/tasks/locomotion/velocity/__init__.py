@@ -4,7 +4,6 @@ from . import velocity_env_cfg
 from .agents import rsl_rl_ppo_cfg
 
 
-
 # Register your task here
 gym.register(
     id="Velocity-SuzumeChair-v0",

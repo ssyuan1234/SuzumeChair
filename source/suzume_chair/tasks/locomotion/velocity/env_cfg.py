@@ -11,7 +11,7 @@ from isaaclab.utils import configclass
 
 
 from .velocity_env_cfg import LocomotionVelocityEnvCfg
-import isaaclab.envs.mdp as mdp
+import suzume_chair.tasks.locomotion.velocity.mdp as mdp
 
 #import suzume_chair.tasks.locomotion.velocity.mdp as mdp
 
@@ -21,27 +21,31 @@ from suzume_chair_assets import CHAIR_CFG, CHAIR_JOINTS
 
 ##
 # MDP settings
-##
+##import suzume_chair.tasks.locomotion.velocity.mdp as mdp
 
-@configclass
-class CommandsCfg:
-    """Command specifications for the MDP."""
 
-    base_velocity = mdp.UniformVelocityCommandCfg(
-        resampling_time_range=(10.0, 10.0),
-        debug_vis=True,
-        asset_name="robot",
-        heading_command=True,
-        heading_control_stiffness=0.5,
-        rel_standing_envs=0.02,
-        rel_heading_envs=1.0,
-        ranges=mdp.UniformVelocityCommandCfg.Ranges(
-            lin_vel_x=(-0.5, 0.5),
-            lin_vel_y=(-0.25, 0.25),
-            ang_vel_z=(-1.0, 1.0),
-            heading=(-math.pi, math.pi),
-        ),
-    )
+#
+#@configclass
+#class CommandsCfg:
+#    """Command specifications for the MDP."""
+#
+#    base_velocity = mdp.UniformVelocityCommandCfg(
+#        resampling_time_range=(10.0, 10.0),
+#        debug_vis=True,
+#        asset_name="robot",
+#        heading_command=True,
+#        heading_control_stiffness=0.5,
+#        rel_standing_envs=0.02,
+#        rel_heading_envs=1.0,
+#        ranges=mdp.UniformVelocityCommandCfg.Ranges(
+#            lin_vel_x=(-0.5, 0.5),
+#            lin_vel_y=(-0.25, 0.25),
+#            ang_vel_z=(-1.0, 1.0),
+#            heading=(-math.pi, math.pi),
+#        ),
+#    )
+#
+#
 
 
 @configclass
@@ -88,15 +92,36 @@ class ActionsCfg:
 
 @configclass
 class RewardsCfg:
-    """Reward terms for the MDP."""
+    """Reward terms for balance training."""
 
-    pass
+    alive = RewTerm(func=mdp.alive_bonus, weight=1.0)
+
+    upright = RewTerm(
+        func=mdp.upright_bonus,
+        params={"asset_cfg": SceneEntityCfg("robot")},
+        weight=2.0,
+    )
+
+    energy = RewTerm(
+        func=mdp.energy_penalty,
+        params={"asset_cfg": SceneEntityCfg("robot")},
+        weight=-0.002,
+    )
+
+
 
 @configclass
 class TerminationsCfg:
     """Termination terms for the MDP."""
 
-    pass
+    # terminate if robot falls (base orientation too far from upright)
+    fallen = DoneTerm(
+        func=mdp.fallen_over,
+        params={"asset_cfg": SceneEntityCfg("robot"), "angle_threshold": 1.0},  # rad (~57° tilt)
+    )
+
+    # terminate if time runs out (episode length_s)
+    time_out = DoneTerm(func=mdp.time_out)
 
 
 @configclass
@@ -116,8 +141,8 @@ class CurriculumsCfg:
 class ChairEnvCfg(LocomotionVelocityEnvCfg):
 
     pass
-    # Policy commands
-    commands: CommandsCfg = CommandsCfg()
+    # Policy commands, general walking speed or direction setting, not critical now
+#    commands: CommandsCfg = CommandsCfg()
 
     # Policy observations
     observations: ObservationsCfg = ObservationsCfg()

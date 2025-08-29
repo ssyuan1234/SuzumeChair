@@ -30,7 +30,7 @@ else:
 from isaaclab.app import AppLauncher
 
 # local imports
-import cli_args  # isort: skip
+from . import cli_args  # isort: skip
 
 #add notes by steve 
 #import sys, os
@@ -186,10 +186,14 @@ def main(env_cfg: ManagerBasedRLEnvCfg | DirectRLEnvCfg | DirectMARLEnvCfg, agen
 
     print("OBSERVATION KEYS:", list(env.unwrapped.observation_space.spaces.keys()))
 
+    # Wrap here BEFORE RslRlVecEnvWrapper gets applied
+    from scripts.rsl_rl.debug_wrapper import DebugWrapper
+    env = DebugWrapper(env, print_every=5)
+
+
 
     # wrap around environment for rsl-rl
     env = RslRlVecEnvWrapper(env)
-
 
 
 
